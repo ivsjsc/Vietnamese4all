@@ -35,6 +35,22 @@ erDiagram
     QUIZZES ||--o{ QUESTIONS : "contains"
     QUESTIONS ||--o{ ANSWER_OPTIONS : "has_choices"
 
+    CONTENT_LOCALIZATIONS {
+        uuid id PK
+        text entity_type
+        uuid entity_id
+        text locale_code
+        jsonb fields
+    }
+    MEDIA_VARIANTS {
+        uuid id PK
+        text asset_type
+        text parent_entity_type
+        uuid parent_entity_id
+        text storage_path UK
+        bigint size_bytes
+    }
+
     PROFILES {
         uuid id PK
         text display_name
@@ -108,6 +124,7 @@ erDiagram
         uuid quiz_id FK
         text question_type
         int points
+        jsonb answer_key "server-only (F-08)"
     }
     ANSWER_OPTIONS {
         uuid id PK
@@ -131,6 +148,7 @@ erDiagram
     LESSONS ||--o{ LESSON_PROGRESS : "measured_by"
 
     PROFILES ||--o{ ACTIVITY_ATTEMPTS : "submits"
+    LESSONS ||--o{ ACTIVITY_ATTEMPTS : "scoped_to"
     LESSON_ACTIVITIES ||--o{ ACTIVITY_ATTEMPTS : "attempted_in"
 
     PROFILES ||--o{ ASSESSMENT_RESULTS : "earns"
@@ -138,6 +156,7 @@ erDiagram
 
     PROFILES ||--o{ USER_RECORDINGS : "records"
     LESSONS ||--o{ USER_RECORDINGS : "contextualizes"
+    LESSON_ACTIVITIES ||--o{ USER_RECORDINGS : "prompted_by"
 
     PROFILES ||--o{ USER_VOCABULARY_REVIEWS : "reviews"
     VOCABULARY ||--o{ USER_VOCABULARY_REVIEWS : "scheduled_for"
@@ -149,12 +168,35 @@ erDiagram
     PROFILES ||--o{ IDEMPOTENCY_KEYS : "deduplicates"
 
     PROFILES ||--o{ AI_SESSIONS : "initiates"
+    PROMPT_TEMPLATES ||--o{ AI_SESSIONS : "versioned_by"
     AI_SESSIONS ||--o{ AI_MESSAGES : "contains"
     PROFILES ||--o{ AI_USAGE_QUOTAS : "bounded_by"
 
     PROFILES ||--o{ CONTENT_VERSIONS : "publishes"
     PROFILES ||--o{ CONTENT_REVIEWS : "reviews"
     PROFILES ||--o{ AUDIT_LOGS : "recorded_as_actor"
+
+    IDEMPOTENCY_KEYS {
+        uuid id PK
+        uuid user_id FK
+        text operation
+        uuid idempotency_key UK
+        jsonb response_snapshot
+    }
+    PROMPT_TEMPLATES {
+        uuid id PK
+        text use_case
+        text version
+        int schema_version
+        boolean is_active
+    }
+    DELETION_REQUESTS {
+        uuid id PK
+        uuid user_id
+        text status
+        timestamptz requested_at
+        timestamptz completed_at
+    }
 
     LESSON_PROGRESS {
         uuid id PK
@@ -177,6 +219,7 @@ erDiagram
         uuid id PK
         uuid user_id FK
         uuid lesson_id FK
+        uuid activity_id FK
         text storage_path UK
         int duration_ms
         timestamptz expires_at

@@ -57,10 +57,15 @@ interface AIProviderAdapter {
 
 1. **Prompt Versioning (`ai.prompt_templates`):** Every prompt has an immutable `use_case` + `version` (e.g., `tutor_a1_v1.2`). Every `ai.ai_sessions` row records `prompt_version`, `provider`, and `model` for reproducibility and regression comparison.
 2. **Curriculum Grounding & Dialect Awareness:** Prompts inject the learner's current level (`A0`/`A1`/`A2`), preferred accent (`north`/`south`), and approved lesson vocabulary/grammar so AI stays within pedagogical bounds and explicitly notes Northern vs. Southern variants when relevant.
-3. **Quotas & Rate Limits (`PROPOSED` Pilot Defaults):**
+3. **Atomic Quotas, Concurrency Protection & Rate Limits (`F-10`, `PROPOSED` Pilot Defaults):**
    - Rate limit: `10 requests / minute / user`.
-   - Daily quota: `20 AI turns / day / user` (reset UTC midnight).
+   - Daily quota: `20 AI turns / day / user` (reset UTC midnight); `300s STT / day / user`.
    - Token ceiling: `max_input_chars = 600`, `max_output_tokens = 350`, rolling context window capped at last 8 turns.
+   - **Atomic Reservation Protocol (Prevents Concurrent Burst Bypass):**
+     1. *Reserve (Before Provider Call):* Edge Function calls `internal.reserve_ai_quota_tx(p_user_id, p_quota_date, p_turns_delta, p_stt_seconds_delta, p_max_turns, p_max_stt_seconds)` which executes an atomic `INSERT ... ON CONFLICT DO UPDATE ... WHERE turns_used + p_turns_delta <= p_max_turns RETURNING ...`. If 0 rows returned, immediately reject with `429 QUOTA_EXCEEDED` without invoking the provider.
+     2. *Commit (On Success):* Record actual `tokens_in`, `tokens_out`, `latency_ms`, and `estimated_cost_usd` in `ai.ai_messages` and increment `tokens_used` in `ai.ai_usage_quotas`.
+     3. *Release / Refund (On Provider `5xx` or Timeout):* If the external provider fails with a transient error or times out before producing a usable response, Edge Function calls `internal.release_ai_quota_tx(...)` to refund the reserved turn/seconds so learners are not penalized for provider outages.
+     4. *Idempotency & Retries:* Client retries carrying the same `Idempotency-Key` return the persisted response without consuming a second quota reservation.
 4. **Cost Controls & Caching:**
    - Cache deterministic grammar/vocabulary explanations by `(lesson_id, term_id, accent, locale)` to avoid repeated LLM calls.
    - Record `estimated_cost_usd` per message in `ai.ai_messages` and monitor daily **cost per active learner**.

@@ -29,10 +29,10 @@ Transition Vietnamese4all from architecture documentation into a verified, local
 4. Write unit tests (`Vitest`) covering all 13 Activity Zod schemas, fallback handling, and dialect resolution.
 
 ### Track B — Local Supabase Database Migrations & Automated RLS Test Suite
-1. Initialize `supabase/` directory (`config.toml`) for **local Docker-based Supabase CLI development only** (requires installing `supabase` CLI locally; zero cloud projects created unless explicitly approved).
-2. Author SQL migrations `0001` through `0009` matching `docs/architecture/database-architecture.md` and `rls-policy-matrix.md`.
+1. Verify local prerequisites (`F-11`): Node 22 LTS (`.nvmrc`), Docker daemon running, and pinned `supabase` CLI (`pnpm exec supabase` / devDependency — zero cloud projects created unless explicitly approved).
+2. Author SQL migrations `0001` through `0009` matching `docs/architecture/database-architecture.md` and `rls-policy-matrix.md` (including `internal` schema RPC isolation `F-03`, column-level grants `F-01`/`F-02`/`F-08`, partial unique indexes `F-09`, complete FKs & `ON DELETE` rules `F-04`, and `deno.json` import map `F-14`).
 3. Author safe local `supabase/seed/seed.sql` (A0 sample level/course/unit/lesson, test accounts for each role — local dev only).
-4. Implement automated pgTAP / SQL RLS test suite (`supabase/tests/`) verifying `RLS-01` through `RLS-10`.
+4. Implement automated pgTAP / SQL RLS test suite (`supabase/tests/`) verifying **`RLS-01` through `RLS-16`**.
 
 ### Track C — Parallel Non-Code Tracks (Can Run Simultaneously Upon Approval)
 - **Stitch (UX/UI):** Produce wireframes & design tokens for the 15 flows in `docs/product/sitemap.md` and `user-flows.md`.
@@ -51,7 +51,7 @@ Transition Vietnamese4all from architecture documentation into a verified, local
 ## 4. Acceptance Criteria for TASK 003
 1. `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass 100% across all `packages/*`.
 2. `supabase db reset` runs migrations `0001`..`0009` cleanly with zero warnings/errors on local Docker.
-3. All 10 automated RLS tests (`RLS-01`..`RLS-10`) pass 100%.
+3. All 16 automated RLS tests (`RLS-01`..`RLS-16`) pass 100%.
 4. Zero secrets committed; `.env.example` documents required keys without values.
 
 ---

@@ -29,3 +29,14 @@ All shared packages live under `packages/*` in the `pnpm` workspace and compile 
 1. **Single Source of Truth:** Neither `apps/web` nor `apps/mobile` may redefine Activity payloads, API DTOs, or DB enums locally.
 2. **Schema Evolution:** Modifying an existing activity payload in a breaking way requires incrementing `schema_version` in `@v4a/schemas` while retaining the previous version's parser so existing published lessons and older Android builds do not break.
 3. **CI Enforcement:** `pnpm typecheck` and `pnpm test` across `packages/*` must pass before any Web, Mobile, or Edge Function PR can merge.
+
+---
+
+## 3. Supabase Edge Functions (Deno Runtime) Integration Strategy (`F-14`)
+
+Because Supabase Edge Functions execute on the **Deno** runtime rather than Node/`pnpm` module resolution:
+1. **Import Map Strategy:** `supabase/functions/deno.json` (created during TASK 003, not in TASK 002.2) will map `@v4a/schemas`, `@v4a/api-contracts`, `@v4a/ai-contracts`, and `@v4a/constants` to relative TypeScript source entry points (`../../packages/<pkg>/src/index.ts`) and map `zod` to a single pinned `npm:zod@<version>` specifier matching root `package.json`.
+2. **Compatibility Constraints for Shared Packages Consumed by Deno:**
+   - Must use explicit relative `.ts` or bundler-compatible ESM exports with zero Node-only built-ins (`fs`, `path`, `process`, `Buffer`).
+   - Zero `react`, `next`, `react-native`, or `expo` imports.
+   - CI (`TASK 003+`) must run `deno check` on `supabase/functions/` alongside `pnpm typecheck` to verify cross-runtime compatibility continuously.

@@ -50,9 +50,14 @@ Roles are stored in `public.user_roles` (many-to-many with `public.profiles`, de
 
 ---
 
-## 4. Database Role Helper Functions (Used by RLS)
+## 4. Database Role Helper Functions & Internal RPC Privilege Policy (`F-03`)
 
-To prevent infinite recursion and ensure consistent RBAC checks in RLS policies, define `SECURITY DEFINER` SQL helpers with locked `search_path = ''`:
-- `public.has_role(target_role public.app_role) RETURNS boolean` — checks `public.user_roles` for `auth.uid()`.
-- `public.has_any_role(roles public.app_role[]) RETURNS boolean` — checks whether `auth.uid()` holds any listed role.
-- `public.is_assigned_teacher(target_student_id uuid) RETURNS boolean` — checks active row in `public.teacher_assignments`.
+1. **Read-Only RLS Helpers (in `public` schema):**
+   - `public.has_role(target_role public.app_role) RETURNS boolean`
+   - `public.has_any_role(roles public.app_role[]) RETURNS boolean`
+   - `public.is_assigned_teacher(target_student_id uuid) RETURNS boolean`
+   - Declared `STABLE SECURITY DEFINER SET search_path = ''`, owned by migration admin role, with `REVOKE ALL ON FUNCTION ... FROM PUBLIC, anon; GRANT EXECUTE ON FUNCTION ... TO authenticated, service_role;`. They perform strictly read-only lookups for `auth.uid()`.
+2. **Internal Mutation RPCs (in non-exposed `internal` schema):**
+   - `internal.complete_lesson_tx`, `internal.submit_assessment_tx`, `internal.record_activity_attempt_tx`, `internal.award_xp_tx`, `internal.reserve_ai_quota_tx`, `internal.release_ai_quota_tx`.
+   - Never exposed via PostgREST (`db_schemas` excludes `internal`).
+   - Declared `SECURITY DEFINER SET search_path = ''` with `REVOKE ALL ON FUNCTION ... FROM PUBLIC, anon, authenticated; GRANT EXECUTE ON FUNCTION ... TO service_role;`.

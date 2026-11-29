@@ -19,6 +19,7 @@ PostgreSQL tables are partitioned across **6 logical schemas** serving **10 busi
 | `gamification` | 7. Gamification | Read-only via Data API; writes strictly via `SECURITY DEFINER` RPC / Edge Functions | Server-authoritative XP, streaks, badges |
 | `ai` | 8. AI Tutor | Read-only own sessions/messages; writes strictly via Edge Functions | Quota-enforced, server-managed |
 | `admin` | 9. CMS & Administration, 10. Audit & Operations | **Not exposed to `anon`/`student`**; accessed by `admin`/`super_admin` via RLS or Edge Functions | Immutable version snapshots, audit trails, deletion jobs |
+| `internal` | Server-Only Transactional Mutation RPCs (`F-03`) | **NEVER exposed via PostgREST** (`db_schemas` excludes `internal`) | `SECURITY DEFINER` RPCs (`complete_lesson_tx`, `submit_assessment_tx`, `record_activity_attempt_tx`, `award_xp_tx`, `reserve_ai_quota_tx`, `release_ai_quota_tx`); `REVOKE ALL FROM PUBLIC, anon, authenticated; GRANT EXECUTE TO service_role;` |
 
 ---
 
@@ -28,7 +29,7 @@ PostgreSQL tables are partitioned across **6 logical schemas** serving **10 busi
 - **Timestamps:** `timestamptz NOT NULL DEFAULT now()` for `created_at` and `updated_at` (maintained via `set_updated_at()` trigger).
 - **No Binary Blobs:** Audio/image binaries are never stored in PostgreSQL; only metadata and `storage_path` references to Supabase Storage.
 - **No Client-Trusted Identity:** All server mutations resolve `auth.uid()` from verified JWT; `user_id` columns reference `auth.users(id)`.
-- **Idempotency:** Critical write paths (`complete-lesson`, `submit-assessment`, `award-xp`) enforce unique `(user_id, idempotency_key)` constraints.
+- **Idempotency:** Critical write paths (`record-activity-attempt`, `complete-lesson`, `submit-assessment`, `internal.award_xp_tx`) enforce unique `(user_id, idempotency_key)` constraints.
 - **Content Lifecycle Enum:** `content_status` = `'draft' | 'review' | 'approved' | 'published' | 'archived'`.
 - **Accent Enum:** `vietnamese_accent` = `'north' | 'south' | 'neutral'`.
 
@@ -48,9 +49,9 @@ PostgreSQL tables are partitioned across **6 logical schemas** serving **10 busi
 | Table | Primary Key | Key Columns & Constraints | Foreign Keys | Ownership & Write Authority |
 | :--- | :--- | :--- | :--- | :--- |
 | `content.levels` | `id uuid` | `code text UNIQUE NOT NULL` (`A0`..`C2`), `sort_order int UNIQUE NOT NULL`, `title_en text NOT NULL`, `description_en text`, `is_pilot_enabled boolean DEFAULT false` | — | Admin / Content Editor |
-| `content.courses` | `id uuid` | `slug text UNIQUE NOT NULL`, `level_id uuid NOT NULL`, `topic_number int`, `title_en text NOT NULL`, `title_vi text`, `status content_status NOT NULL DEFAULT 'draft'`, `current_version int DEFAULT 1`, `published_at timestamptz`, `created_by uuid`, `approved_by uuid`, `deleted_at timestamptz` | `level_id → content.levels(id)`, `created_by/approved_by → public.profiles(id)` | Content Editor (draft/review), Admin (publish) |
+| `content.courses` | `id uuid` | `slug text NOT NULL` *(partial unique `WHERE deleted_at IS NULL` — `F-09`)*, `level_id uuid NOT NULL`, `topic_number int`, `title_en text NOT NULL`, `title_vi text`, `status content_status NOT NULL DEFAULT 'draft'`, `current_version int DEFAULT 1`, `published_at timestamptz`, `created_by uuid`, `approved_by uuid`, `deleted_at timestamptz` | `level_id → content.levels(id) ON DELETE RESTRICT`, `created_by/approved_by → public.profiles(id) ON DELETE SET NULL` | Content Editor (draft/review), Admin (publish) |
 | `content.units` | `id uuid` | `course_id uuid NOT NULL`, `sort_order int NOT NULL`, `title_en text NOT NULL`, `title_vi text`, `status content_status NOT NULL DEFAULT 'draft'`, `UNIQUE(course_id, sort_order)` | `course_id → content.courses(id) ON DELETE RESTRICT` | Content Editor / Admin |
-| `content.lessons` | `id uuid` | `unit_id uuid NOT NULL`, `slug text UNIQUE NOT NULL`, `sort_order int NOT NULL`, `title_en text NOT NULL`, `title_vi text`, `learning_objectives jsonb NOT NULL`, `estimated_minutes int CHECK (estimated_minutes > 0)`, `status content_status NOT NULL DEFAULT 'draft'`, `current_version int NOT NULL DEFAULT 1`, `published_at timestamptz`, `created_by uuid NOT NULL`, `approved_by uuid`, `deleted_at timestamptz`, `UNIQUE(unit_id, sort_order)` | `unit_id → content.units(id) ON DELETE RESTRICT`, `created_by/approved_by → public.profiles(id)` | Content Editor (draft/review), Admin (publish; `approved_by != created_by`) |
+| `content.lessons` | `id uuid` | `unit_id uuid NOT NULL`, `slug text NOT NULL` *(partial unique `WHERE deleted_at IS NULL`)*, `sort_order int NOT NULL` *(partial unique `(unit_id, sort_order) WHERE deleted_at IS NULL` — `F-09`)*, `title_en text NOT NULL`, `title_vi text`, `learning_objectives jsonb NOT NULL`, `estimated_minutes int CHECK (estimated_minutes > 0)`, `status content_status NOT NULL DEFAULT 'draft'`, `current_version int NOT NULL DEFAULT 1`, `published_at timestamptz`, `created_by uuid`, `approved_by uuid`, `deleted_at timestamptz` | `unit_id → content.units(id) ON DELETE RESTRICT`, `created_by/approved_by → public.profiles(id) ON DELETE SET NULL` | Content Editor (draft/review), Admin (publish; `approved_by != created_by`) |
 
 ### Domain 3: Learning Content (`content`)
 | Table | Primary Key | Key Columns & Constraints | Foreign Keys | Ownership & Write Authority |
@@ -67,26 +68,26 @@ PostgreSQL tables are partitioned across **6 logical schemas** serving **10 busi
 ### Domain 4: Media & Audio (`content`)
 | Table | Primary Key | Key Columns & Constraints | Foreign Keys | Ownership & Write Authority |
 | :--- | :--- | :--- | :--- | :--- |
-| `content.audio_assets` | `id uuid` | `language_code text NOT NULL DEFAULT 'vi'`, `accent vietnamese_accent NOT NULL`, `speaker_id text NOT NULL`, `duration_ms int NOT NULL CHECK (duration_ms > 0)`, `mime_type text NOT NULL`, `transcript text NOT NULL`, `recording_source text NOT NULL`, `license_type text NOT NULL`, `version int NOT NULL DEFAULT 1`, `storage_bucket text NOT NULL`, `storage_path text UNIQUE NOT NULL`, `uploaded_by uuid NOT NULL` | `uploaded_by → public.profiles(id)` | Mandatory 10 Blueprint metadata fields; license verified before publish |
+| `content.audio_assets` | `id uuid` | `language_code text NOT NULL DEFAULT 'vi'`, `accent vietnamese_accent NOT NULL`, `speaker_id text NOT NULL`, `duration_ms int NOT NULL CHECK (duration_ms > 0)`, `mime_type text NOT NULL`, `transcript text NOT NULL`, `recording_source text NOT NULL`, `license_type text NOT NULL`, `version int NOT NULL DEFAULT 1`, `storage_bucket text NOT NULL`, `storage_path text UNIQUE NOT NULL`, `uploaded_by uuid` | `uploaded_by → public.profiles(id) ON DELETE SET NULL` | Mandatory 10 Blueprint metadata fields; license verified before publish |
 | `content.media_variants` | `id uuid` | `asset_type text NOT NULL` (`image`, `audio_derivative`), `parent_entity_type text`, `parent_entity_id uuid`, `storage_bucket text NOT NULL`, `storage_path text UNIQUE NOT NULL`, `mime_type text NOT NULL`, `width int`, `height int`, `size_bytes bigint NOT NULL` | — | Visual flashcards & course media |
 
 ### Domain 5: Assessment (`content`)
 | Table | Primary Key | Key Columns & Constraints | Foreign Keys | Ownership & Write Authority |
 | :--- | :--- | :--- | :--- | :--- |
 | `content.quizzes` | `id uuid` | `lesson_id uuid`, `quiz_type text NOT NULL` (`placement`, `lesson_quiz`, `unit_review`), `passing_score_pct int NOT NULL DEFAULT 70 CHECK (passing_score_pct BETWEEN 1 AND 100)`, `status content_status NOT NULL DEFAULT 'draft'` | `lesson_id → content.lessons(id) ON DELETE CASCADE` | Content Editor / Admin |
-| `content.questions` | `id uuid` | `quiz_id uuid NOT NULL`, `sort_order int NOT NULL`, `question_type text NOT NULL`, `prompt_en text`, `prompt_vi text`, `audio_north_id uuid`, `audio_south_id uuid`, `points int NOT NULL DEFAULT 10`, `explanation_en text`, `UNIQUE(quiz_id, sort_order)` | `quiz_id → content.quizzes(id) ON DELETE CASCADE`, `audio_*_id → content.audio_assets(id)` | Content Editor / Admin |
-| `content.answer_options` | `id uuid` | `question_id uuid NOT NULL`, `sort_order int NOT NULL`, `label_text text NOT NULL`, `is_correct boolean NOT NULL DEFAULT false`, `match_key text` | `question_id → content.questions(id) ON DELETE CASCADE` | **`is_correct` hidden from learner Data API via view/column security**; graded server-side |
+| `content.questions` | `id uuid` | `quiz_id uuid NOT NULL`, `sort_order int NOT NULL`, `question_type text NOT NULL`, `prompt_en text`, `prompt_vi text`, `audio_north_id uuid`, `audio_south_id uuid`, `points int NOT NULL DEFAULT 10`, `explanation_en text`, **`answer_key jsonb`** *(server-only for `fill_blank` multi-blank North/South variants & `sentence_order` canonical token arrays — `F-08`)*, `UNIQUE(quiz_id, sort_order)` | `quiz_id → content.quizzes(id) ON DELETE CASCADE`, `audio_*_id → content.audio_assets(id) ON DELETE SET NULL` | **`answer_key` excluded from learner column `GRANT SELECT`**; graded strictly server-side |
+| `content.answer_options` | `id uuid` | `question_id uuid NOT NULL`, `sort_order int NOT NULL`, `label_text text NOT NULL`, `is_correct boolean NOT NULL DEFAULT false`, `match_key text` | `question_id → content.questions(id) ON DELETE CASCADE` | **`is_correct` excluded via column-level `GRANT SELECT (id, question_id, sort_order, label_text, match_key)` + `published` RLS (`F-01`)**; convenience view `v_learner_answer_options` uses `WITH (security_invoker = true)` |
 
 ### Domain 6: Learning Progress (`learning`)
 | Table | Primary Key | Key Columns & Constraints | Foreign Keys | Ownership & Write Authority |
 | :--- | :--- | :--- | :--- | :--- |
-| `learning.enrollments` | `id uuid` | `user_id uuid NOT NULL`, `course_id uuid NOT NULL`, `enrolled_at timestamptz DEFAULT now()`, `status text DEFAULT 'active'`, `UNIQUE(user_id, course_id)` | `user_id → public.profiles(id)`, `course_id → content.courses(id)` | Learner creates own enrollment |
-| `learning.learning_sessions` | `id uuid` | `user_id uuid NOT NULL`, `platform text NOT NULL` (`web`, `android`), `started_at timestamptz NOT NULL DEFAULT now()`, `ended_at timestamptz`, `duration_seconds int` | `user_id → public.profiles(id)` | Learner own sessions |
-| `learning.lesson_progress` | `id uuid` | `user_id uuid NOT NULL`, `lesson_id uuid NOT NULL`, `lesson_version int NOT NULL`, `status text NOT NULL DEFAULT 'in_progress'` (`not_started`, `in_progress`, `completed`), `score_pct int`, `completed_at timestamptz`, `last_activity_id uuid`, `UNIQUE(user_id, lesson_id)` | `user_id → public.profiles(id)`, `lesson_id → content.lessons(id)` | **`completed` transition strictly via `complete-lesson` Edge Function** |
-| `learning.activity_attempts` | `id uuid` | `user_id uuid NOT NULL`, `lesson_id uuid NOT NULL`, `activity_id uuid NOT NULL`, `attempt_number int NOT NULL DEFAULT 1`, `response_payload jsonb NOT NULL`, `is_correct boolean`, `score int DEFAULT 0`, `duration_ms int`, `idempotency_key uuid NOT NULL`, `UNIQUE(user_id, idempotency_key)` | `user_id → public.profiles(id)`, `activity_id → content.lesson_activities(id)` | Append-only via Edge Function / validated RPC |
-| `learning.assessment_results` | `id uuid` | `user_id uuid NOT NULL`, `quiz_id uuid NOT NULL`, `score_pct int NOT NULL`, `passed boolean NOT NULL`, `graded_answers jsonb NOT NULL`, `idempotency_key uuid NOT NULL`, `UNIQUE(user_id, idempotency_key)` | `user_id → public.profiles(id)`, `quiz_id → content.quizzes(id)` | **Server-authoritative only (`submit-assessment`)** |
-| `learning.user_recordings` | `id uuid` | `user_id uuid NOT NULL`, `lesson_id uuid`, `activity_id uuid`, `storage_path text UNIQUE NOT NULL`, `mime_type text NOT NULL`, `duration_ms int NOT NULL CHECK (duration_ms BETWEEN 500 AND 120000)`, `size_bytes bigint NOT NULL CHECK (size_bytes <= 10485760)`, `transcript_text text`, `expires_at timestamptz NOT NULL`, `deleted_at timestamptz` | `user_id → public.profiles(id)`, `lesson_id → content.lessons(id)` | Private bucket `user-recordings`; owner-only RLS |
-| `learning.user_vocabulary_reviews` | `id uuid` | `user_id uuid NOT NULL`, `vocabulary_id uuid NOT NULL`, `ease_factor numeric(4,2) DEFAULT 2.50`, `interval_days int DEFAULT 1`, `next_review_at timestamptz NOT NULL`, `repetitions int DEFAULT 0`, `UNIQUE(user_id, vocabulary_id)` | `user_id → public.profiles(id)`, `vocabulary_id → content.vocabulary(id)` | Supports Should-have Spaced Repetition |
+| `learning.enrollments` | `id uuid` | `user_id uuid NOT NULL`, `course_id uuid NOT NULL`, `enrolled_at timestamptz DEFAULT now()`, `status text DEFAULT 'active'`, `UNIQUE(user_id, course_id)` | `user_id → public.profiles(id) ON DELETE CASCADE`, `course_id → content.courses(id) ON DELETE RESTRICT` | Learner creates own enrollment |
+| `learning.learning_sessions` | `id uuid` | `user_id uuid NOT NULL`, `platform text NOT NULL` (`web`, `android`), `started_at timestamptz NOT NULL DEFAULT now()`, `ended_at timestamptz`, `duration_seconds int` | `user_id → public.profiles(id) ON DELETE CASCADE` | Learner own sessions |
+| `learning.lesson_progress` | `id uuid` | `user_id uuid NOT NULL`, `lesson_id uuid NOT NULL`, `lesson_version int NOT NULL`, `status text NOT NULL DEFAULT 'in_progress'` (`not_started`, `in_progress`, `completed`), `score_pct int`, `completed_at timestamptz`, `last_activity_id uuid`, `UNIQUE(user_id, lesson_id)` | `user_id → public.profiles(id) ON DELETE CASCADE`, `lesson_id → content.lessons(id) ON DELETE RESTRICT`, `last_activity_id → content.lesson_activities(id) ON DELETE SET NULL` | **Column-level `GRANT UPDATE (last_activity_id)` only for `authenticated` (`F-02`)**; `status`, `score_pct`, `completed_at`, `lesson_version` strictly via `internal.complete_lesson_tx` |
+| `learning.activity_attempts` | `id uuid` | `user_id uuid NOT NULL`, `lesson_id uuid NOT NULL`, `activity_id uuid NOT NULL`, `attempt_number int NOT NULL DEFAULT 1`, `response_payload jsonb NOT NULL`, `is_correct boolean`, `score int DEFAULT 0`, `duration_ms int`, `idempotency_key uuid NOT NULL`, `UNIQUE(user_id, idempotency_key)` | `user_id → public.profiles(id) ON DELETE CASCADE`, `lesson_id → content.lessons(id) ON DELETE RESTRICT` (`F-04`), `activity_id → content.lesson_activities(id) ON DELETE RESTRICT` | Append-only via `record-activity-attempt` / `submit-assessment` Edge Functions (`F-07`) |
+| `learning.assessment_results` | `id uuid` | `user_id uuid NOT NULL`, `quiz_id uuid NOT NULL`, `score_pct int NOT NULL`, `passed boolean NOT NULL`, `graded_answers jsonb NOT NULL`, `idempotency_key uuid NOT NULL`, `UNIQUE(user_id, idempotency_key)` | `user_id → public.profiles(id) ON DELETE CASCADE`, `quiz_id → content.quizzes(id) ON DELETE RESTRICT` | **Server-authoritative only (`submit-assessment`)** |
+| `learning.user_recordings` | `id uuid` | `user_id uuid NOT NULL`, `lesson_id uuid`, `activity_id uuid`, `storage_path text UNIQUE NOT NULL`, `mime_type text NOT NULL`, `duration_ms int NOT NULL CHECK (duration_ms BETWEEN 500 AND 120000)`, `size_bytes bigint NOT NULL CHECK (size_bytes <= 10485760)`, `transcript_text text`, `expires_at timestamptz NOT NULL`, `deleted_at timestamptz` | `user_id → public.profiles(id) ON DELETE CASCADE`, `lesson_id → content.lessons(id) ON DELETE SET NULL`, `activity_id → content.lesson_activities(id) ON DELETE SET NULL` (`F-04`) | Private bucket `user-recordings`; **Owner-only RLS (`F-06`)** |
+| `learning.user_vocabulary_reviews` | `id uuid` | `user_id uuid NOT NULL`, `vocabulary_id uuid NOT NULL`, `ease_factor numeric(4,2) DEFAULT 2.50`, `interval_days int DEFAULT 1`, `next_review_at timestamptz NOT NULL`, `repetitions int DEFAULT 0`, `UNIQUE(user_id, vocabulary_id)` | `user_id → public.profiles(id) ON DELETE CASCADE`, `vocabulary_id → content.vocabulary(id) ON DELETE CASCADE` | Supports Should-have Spaced Repetition |
 
 ### Domain 7: Gamification (`gamification`)
 | Table | Primary Key | Key Columns & Constraints | Foreign Keys | Ownership & Write Authority |
@@ -108,10 +109,10 @@ PostgreSQL tables are partitioned across **6 logical schemas** serving **10 busi
 ### Domain 9 & 10: CMS Administration & Audit Operations (`admin`)
 | Table | Primary Key | Key Columns & Constraints | Foreign Keys | Ownership & Write Authority |
 | :--- | :--- | :--- | :--- | :--- |
-| `admin.content_versions` | `id uuid` | `entity_type text NOT NULL`, `entity_id uuid NOT NULL`, `version_number int NOT NULL`, `snapshot jsonb NOT NULL`, `published_by uuid NOT NULL`, `change_summary text`, `UNIQUE(entity_type, entity_id, version_number)` | `published_by → public.profiles(id)` | Immutable snapshots enabling rollback |
-| `admin.content_reviews` | `id uuid` | `entity_type text NOT NULL`, `entity_id uuid NOT NULL`, `from_status content_status NOT NULL`, `to_status content_status NOT NULL`, `reviewer_id uuid NOT NULL`, `comment text` | `reviewer_id → public.profiles(id)` | Tracks review/approval trail |
+| `admin.content_versions` | `id uuid` | `entity_type text NOT NULL`, `entity_id uuid NOT NULL`, `version_number int NOT NULL`, `snapshot jsonb NOT NULL`, `published_by uuid`, `published_by_label text`, `change_summary text`, `UNIQUE(entity_type, entity_id, version_number)` | `published_by → public.profiles(id) ON DELETE SET NULL` (`F-04`) | Immutable snapshots enabling rollback; preserves attribution label if staff account removed |
+| `admin.content_reviews` | `id uuid` | `entity_type text NOT NULL`, `entity_id uuid NOT NULL`, `from_status content_status NOT NULL`, `to_status content_status NOT NULL`, `reviewer_id uuid`, `comment text` | `reviewer_id → public.profiles(id) ON DELETE SET NULL` (`F-04`) | Tracks review/approval trail |
 | `admin.audit_logs` | `id uuid` | `actor_id uuid`, `actor_role text`, `action text NOT NULL`, `resource_type text NOT NULL`, `resource_id uuid`, `metadata jsonb`, `ip_hash text`, `created_at timestamptz NOT NULL DEFAULT now()` | `actor_id → public.profiles(id) ON DELETE SET NULL` | **Append-only; never updated or deleted** |
-| `admin.deletion_requests` | `id uuid` | `user_id uuid NOT NULL`, `status text NOT NULL DEFAULT 'pending'` (`pending`, `processing`, `completed`, `failed`), `requested_at timestamptz DEFAULT now()`, `completed_at timestamptz`, `error_detail text` | — | Tracks GDPR/privacy erasure completion |
+| `admin.deletion_requests` | `id uuid` | `user_id uuid NOT NULL`, `status text NOT NULL DEFAULT 'pending'` (`pending`, `processing`, `completed`, `failed`), `requested_at timestamptz DEFAULT now()`, `completed_at timestamptz`, `error_detail text` | Logical ref (no FK so request survives `auth.users` deletion) | Tracks GDPR/privacy erasure completion |
 
 ---
 
@@ -120,26 +121,43 @@ PostgreSQL tables are partitioned across **6 logical schemas** serving **10 busi
 1. **Foreign Key Coverage:** Explicit B-tree indexes on all FK columns (`course_id`, `unit_id`, `lesson_id`, `activity_id`, `user_id`, `session_id`) to avoid sequential scans during joins and RLS checks.
 2. **RLS Hot-Path Indexes:** Composite indexes `(user_id, lesson_id)` on `learning.lesson_progress`, `(user_id, created_at DESC)` on `gamification.xp_transactions`, `(user_id, quota_date)` on `ai.ai_usage_quotas`.
 3. **Published Content Partial Indexes:** `CREATE INDEX idx_lessons_published ON content.lessons (unit_id, sort_order) WHERE status = 'published' AND deleted_at IS NULL;` — speeds up learner catalog queries.
-4. **Vocabulary Search:** GIN trigram index (`pg_trgm`) on `content.vocabulary(term_vi, term_south_vi)` and `content.vocabulary_translations(meaning)` for fast Should-have vocabulary search.
-5. **Retention Sweeps:** Partial index on `learning.user_recordings(expires_at) WHERE deleted_at IS NULL` for scheduled audio cleanup.
+4. **Soft-Delete Partial Unique Indexes (`F-09`):**
+   - `CREATE UNIQUE INDEX uq_courses_slug_active ON content.courses (slug) WHERE deleted_at IS NULL;`
+   - `CREATE UNIQUE INDEX uq_lessons_slug_active ON content.lessons (slug) WHERE deleted_at IS NULL;`
+   - `CREATE UNIQUE INDEX uq_lessons_unit_order_active ON content.lessons (unit_id, sort_order) WHERE deleted_at IS NULL;`
+   - **Slug Reuse & Restoration Rule:** Soft-deleting a course/lesson frees its `slug` and `sort_order` for new active content. Restoring a soft-deleted record (`deleted_at = NULL`) requires checking for active slug/sort conflicts first; historical `admin.content_versions` snapshots remain keyed by immutable `entity_id` UUID, never by mutable `slug`.
+5. **Vocabulary Search:** GIN trigram index (`pg_trgm`) on `content.vocabulary(term_vi, term_south_vi)` and `content.vocabulary_translations(meaning)` for fast Should-have vocabulary search.
+6. **Retention Sweeps:** Partial index on `learning.user_recordings(expires_at) WHERE deleted_at IS NULL` for scheduled audio cleanup.
 
 ---
 
-## 5. Soft-Delete vs. Hard-Delete & Audit Strategy
+## 5. Soft-Delete, Hard-Delete, Staff Deactivation & `ON DELETE` Policy Matrix (`F-04`)
 
-| Data Category | Deletion Strategy | Rationale |
+| Relationship / Table Group | `ON DELETE` Rule | Rationale & Account Deletion Impact |
 | :--- | :--- | :--- |
-| **Curriculum & Lessons (`courses`, `lessons`, `vocabulary`)** | **Soft-delete (`deleted_at`) + `status = 'archived'`** | Preserves historical `learning.lesson_progress` and `activity_attempts` for learners who already completed older lessons. |
-| **User Recordings (`learning.user_recordings` + Storage)** | **Scheduled Hard-delete** (storage object + metadata purge after retention TTL or user request) | Minimizes voice biometric/privacy liability. |
-| **Account Deletion (`delete-user-data`)** | **Hard-delete PII & private storage** (`profiles`, `user_preferences`, `user_recordings`, `ai_messages`, `auth.users`) + **anonymized audit record** | Complies with user erasure rights while keeping non-PII operational audit integrity. |
-| **Audit & XP Ledger (`admin.audit_logs`, `gamification.xp_transactions`)** | **Append-only** (no UPDATE/DELETE privileges for non-owner roles) | Prevents tampering with administrative history or XP balances. |
+| **Learner-owned records** (`profiles`, `user_preferences`, `user_roles`, `teacher_assignments`, `enrollments`, `learning_sessions`, `lesson_progress`, `activity_attempts`, `assessment_results`, `user_recordings`, `user_vocabulary_reviews`, `xp_transactions`, `streaks`, `user_badges`, `idempotency_keys`, `ai_sessions`, `ai_messages`, `ai_usage_quotas`) | **`ON DELETE CASCADE`** from `auth.users(id)` / `public.profiles(id)` | Guarantees `delete-user-data` cleanly purges all learner PII and behavioral rows without FK constraint violations (after private Storage objects are purged first). |
+| **Staff authorship references** (`content.courses.created_by/approved_by`, `content.lessons.created_by/approved_by`, `content.audio_assets.uploaded_by`, `admin.content_versions.published_by`, `admin.content_reviews.reviewer_id`, `admin.audit_logs.actor_id`, `public.user_roles.granted_by`) | **`ON DELETE SET NULL`** (nullable columns + optional immutable `published_by_label` in snapshots) | **Shared curriculum, audio, versions, and audit logs are NEVER cascade-deleted** if a staff account is deleted. Standard operational policy for departing staff is **deactivation** (revoke roles in `user_roles` + ban/disable login in `auth.users`), preserving attribution; hard deletion remains safe without FK errors. |
+| **Published curriculum parents** (`levels → courses → units → lessons → lesson_activities`) | **`ON DELETE RESTRICT`** on parent hierarchy | Prevents accidental hard-deletion of curriculum referenced by historical `learning.lesson_progress` or `activity_attempts`; CMS uses soft-delete (`deleted_at` + `status = 'archived'`). |
+| **Optional activity/lesson links on `user_recordings`** (`lesson_id`, `activity_id`) | **`ON DELETE SET NULL`** | Allows retaining or purging recordings independently without orphaned FK failures. |
+| **`admin.deletion_requests`** | No FK to `auth.users` (stores `user_id uuid` + status) | Preserves proof of completed erasure after `auth.users` is deleted. |
 
 ---
 
-## 6. Migration Dependency Order
+## 6. Internal `SECURITY DEFINER` Function Governance (`F-03`)
+
+All server-authoritative transactional RPCs (`internal.complete_lesson_tx`, `internal.submit_assessment_tx`, `internal.record_activity_attempt_tx`, `internal.award_xp_tx`, `internal.reserve_ai_quota_tx`, `internal.release_ai_quota_tx`) MUST obey:
+1. **Schema Isolation:** Created in schema `internal` (explicitly excluded from PostgREST exposed schemas).
+2. **Ownership & Search Path:** Owned by migration admin role; declared `SECURITY DEFINER SET search_path = ''` with fully qualified `schema.table` identifiers.
+3. **Explicit Privilege Lock:** Immediately followed by `REVOKE ALL ON FUNCTION internal.<fn>(...) FROM PUBLIC, anon, authenticated;` and `GRANT EXECUTE ON FUNCTION internal.<fn>(...) TO service_role;`.
+4. **Validation & Idempotency:** Every internal mutation RPC validates `p_user_id` (passed by JWT-verified Edge Function, never raw client), validates resource existence/published status, and enforces `gamification.idempotency_keys` before mutating state.
+5. **Read-Only RLS Helpers (`public.has_role`, `public.has_any_role`, `public.is_assigned_teacher`):** Declared `STABLE SECURITY DEFINER SET search_path = ''`, revoked from `PUBLIC` and `anon`, granted `EXECUTE` strictly to `authenticated` and `service_role`. They perform read-only `SELECT` checks against `public.user_roles` / `public.teacher_assignments` for `auth.uid()` only.
+
+---
+
+## 7. Migration Dependency Order
 
 When implementation begins (Sprint 1+), migrations in `supabase/migrations/` must execute in this strict topological order:
-1. `0001_extensions_and_schemas.sql` (`pgcrypto`, `pg_trgm`, schemas `content`, `learning`, `gamification`, `ai`, `admin`, enums, `set_updated_at()` trigger).
+1. `0001_extensions_and_schemas.sql` (`pgcrypto`, `pg_trgm`, schemas `content`, `learning`, `gamification`, `ai`, `admin`, `internal`, enums, `set_updated_at()` trigger).
 2. `0002_identity_and_rbac.sql` (`profiles`, `user_roles`, `user_preferences`, `teacher_assignments`, auth signup trigger, role-helper SQL functions).
 3. `0003_media_and_curriculum.sql` (`levels`, `audio_assets`, `media_variants`, `courses`, `units`, `lessons`).
 4. `0004_learning_content_and_assessments.sql` (`lesson_activities`, `activity_items`, `vocabulary`, `vocabulary_translations`, `grammar_points`, `dialogues`, `dialogue_lines`, `content_localizations`, `quizzes`, `questions`, `answer_options`, learner-safe views).

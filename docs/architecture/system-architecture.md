@@ -2,7 +2,7 @@
 
 **Project:** Vietnamese4all / IVS Vietnamese Learning Platform (IVS Academy)  
 **Workstream:** WS01 — Architecture Baseline  
-**Status:** `APPROVED` (Logical & Component Architecture; Cloud Provisioning: `NEEDS APPROVAL`)  
+**Status:** `PROPOSED (Pending TASK 002.3 Verification Sign-Off)` *(Logical & Component Architecture; Cloud Provisioning: `NEEDS APPROVAL`)*  
 **Date:** 2026-11-29
 
 ---
@@ -33,9 +33,10 @@ Vietnamese4all follows a **Modular Monolith Backend (Supabase) + Multi-Platform 
 ### 2.3. Supabase Backend (`supabase/`)
 - **Data API (PostgREST):** Handles RLS-protected reads (published courses, lessons, vocabulary, own profile/progress) and safe direct writes (profile preferences, draft CMS saves by authorized editors).
 - **Edge Functions (Deno/TypeScript):** Handles all security-sensitive or external-provider workflows:
-  - `complete-lesson`: Server-side validation, idempotent lesson completion, triggers XP/streak transaction.
-  - `submit-assessment`: Server-side quiz grading against stored answer keys (never trusts client scores).
-  - `award-xp`: Atomic ledger append + streak update + badge evaluation.
+  - `record-activity-attempt`: Validates published lesson/activity & `schema_version`, records append-only `activity_attempts` via `internal.record_activity_attempt_tx` (`F-07`).
+  - `complete-lesson`: Server-side validation, idempotent lesson completion via `internal.complete_lesson_tx`, triggers internal XP/streak update.
+  - `submit-assessment`: Server-side quiz grading against `answer_options.is_correct` and `questions.answer_key` (`F-08`, never trusts client scores).
+  - *(Internal RPC only — not public)* `internal.award_xp_tx`: Atomic ledger append + streak update + badge evaluation (`service_role` only, `F-03`/`F-07`).
   - `publish-content`: Enforces workflow transition rules (`review → approved → published`), snapshots immutable `content_versions`, writes `audit_logs`.
   - `ai-conversation`: JWT verify, daily quota check, prompt template hydration, Provider Adapter call, structured response validation, usage logging.
   - `speech-feedback`: Consent check, private recording fetch via short-lived signed URL, STT Provider Adapter call, transcript normalization.
@@ -54,7 +55,7 @@ Vietnamese4all follows a **Modular Monolith Backend (Supabase) + Multi-Platform 
 4. `submit-assessment` / `complete-lesson` Edge Function verifies JWT (`auth.uid()`), grades answers against DB answer keys, executes an atomic PostgreSQL transaction updating `activity_attempts`, `lesson_progress`, `xp_transactions`, and `streaks`, and returns updated progress.
 
 ### 3.2. Voice Recording & Private Storage Flow
-1. Client checks/requests microphone permission and records audio locally (enforcing duration limit e.g., 60s max).
+1. Client checks/requests microphone permission and records audio locally (enforcing canonical hard system ceiling **`120s` / `120000 ms`** from `@v4a/constants`, with optional shorter per-activity `max_duration_ms <= 120000`, distinct from the `10 MB` upload size cap and `12s` provider timeout — `F-05`).
 2. Learner plays back locally to confirm.
 3. Client uploads to private `user-recordings` bucket at path `{user_id}/{recording_uuid}.{ext}` (zero PII in filename; MIME/size enforced by Storage policy).
 4. Client records metadata row in `learning.user_recordings` (RLS ensures `user_id = auth.uid()`).

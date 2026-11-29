@@ -2,7 +2,7 @@
 
 **Project:** Vietnamese4all / IVS Vietnamese Learning Platform (IVS Academy)  
 **Workstream:** WS01 — Architecture Baseline  
-**Status:** `APPROVED` (Baseline reflecting ADR-0001..ADR-0008; unresolved external facts explicitly marked `UNKNOWN` / `NEEDS APPROVAL`)  
+**Status:** `PROPOSED (Pending TASK 002.3 Verification Sign-Off)` *(Baseline reflecting ACCEPTED ADRs 0001..0008; unresolved external facts explicitly marked `UNKNOWN` / `NEEDS APPROVAL`)*  
 **Date:** 2026-11-29
 
 ---
@@ -80,7 +80,28 @@ packages/*    ─X─ react / next / react-native / expo (FORBIDDEN — pure Typ
 
 ---
 
-## 6. WS01 Acceptance Criteria
+## 6. Local Development Prerequisites & Tooling Strategy (`F-11`)
+
+- **Node.js Baseline:** Standardize on **Node.js 22 LTS** (`>=22.0.0 <23.0.0`, pinned via `.nvmrc` and `package.json#engines` in TASK 003) for predictable compatibility across Next.js, Expo/React Native, and `pnpm`. *(Workstation currently runs non-LTS `v24.14.0`; switch to Node 22 LTS or explicitly validate compatibility before Track A/B.)*
+- **Package Manager:** `pnpm` (pinned via `packageManager` field in root `package.json` using Corepack).
+- **Supabase CLI (Reproducible Pinning):** Pin exact Supabase CLI version as a root devDependency (`supabase`) invoked via `pnpm exec supabase` (or pinned `pnpm dlx supabase@<version>`) alongside local **Docker** daemon so every developer and CI runner executes identical local DB migrations and pgTAP RLS tests.
+
+---
+
+## 7. Governance Status Vocabulary (`F-13`)
+
+All project documents standardize on these exact status labels:
+- `PROPOSED`: Specification drafted, awaiting verification/approval.
+- `ACCEPTED`: ADR formally approved by Product Owner (`ADR-0001`..`ADR-0008`).
+- `CONFIRMED`: Fact or baseline verified and signed off by Product Owner.
+- `IMPLEMENTED`: Built in source code / migrations (never used for docs-only tasks).
+- `VERIFIED`: Runtime tests/benchmarks actually executed and passed.
+- `NEEDS OWNER DECISION` / `NEEDS APPROVAL`: Unresolved architectural or operational choice requiring owner sign-off.
+- `UNKNOWN`: Unconfirmed external organizational/infrastructure fact.
+
+---
+
+## 8. WS01 Acceptance Criteria
 
 - [x] All 8 approved ADRs updated/created with accurate `ACCEPTED` / `NEEDS APPROVAL` statuses.
 - [x] System Context, Container boundaries, dependency rules, and NFRs documented without inventing IVS infrastructure.

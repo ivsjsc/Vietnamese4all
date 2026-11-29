@@ -2,7 +2,7 @@
 
 **Project:** Vietnamese4all / IVS Vietnamese Learning Platform (IVS Academy)  
 **Workstream:** WS01 — Architecture Baseline  
-**Status:** `APPROVED` (Logical C4 Views; Hosting vendor & AI provider remain `NEEDS APPROVAL`)  
+**Status:** `PROPOSED (Pending TASK 002.3 Verification Sign-Off)` *(Logical C4 Views; Hosting vendor & AI provider remain `NEEDS APPROVAL`)*  
 **Date:** 2026-11-29
 
 ---
@@ -61,7 +61,7 @@ flowchart TB
     subgraph SupabaseTier["Supabase Platform (Dedicated Project per Env — ADR-0002)"]
         Auth["🔐 Supabase Auth\nEmail/Password + Google OAuth\nJWT Issuer (Future IVS OIDC)"]
         PostgREST["⚡ Supabase Data API\n(PostgREST)\nRLS-Protected CRUD"]
-        EdgeFns["⚙️ Supabase Edge Functions\n(Deno / TypeScript)\ncomplete-lesson, submit-assessment,\naward-xp, publish-content,\nai-conversation, speech-feedback,\ndelete-user-data"]
+        EdgeFns["⚙️ Supabase Edge Functions\n(Deno / TypeScript)\nrecord-activity-attempt,\ncomplete-lesson, submit-assessment,\npublish-content, ai-conversation,\nspeech-feedback, delete-user-data"]
         Storage["🗂️ Supabase Storage\nPublic/CDN: audio-lessons, course-media\nPrivate: user-recordings, admin-assets"]
         Postgres[("🗄️ PostgreSQL Database\n10 Business Domains\nSchemas: public, content, learning,\ngamification, ai, admin\nRLS + Transactional RPCs")]
     end

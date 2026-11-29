@@ -15,7 +15,7 @@
 | **2** | No unresolved decision represented as confirmed | `PASS` | Hosting vendor, Domain, GitHub org slug, AI final provider, Retention TTL, Pilot cohort all tagged `UNKNOWN` / `NEEDS APPROVAL` |
 | **3** | All 10 database domains accounted for | `PASS` | `docs/architecture/database-architecture.md` (Identity, Curriculum, Content, Media, Assessment, Progress, Gamification, AI, CMS/Admin, Audit) |
 | **4** | ERD relationships internally consistent | `PASS` | `docs/architecture/database-erd.md` matches all PKs, FKs, and schemas in `database-architecture.md` |
-| **5** | Every user-data table has an RLS specification | `PASS` | `docs/architecture/rls-policy-matrix.md` + 10 automated pgTAP SQL test specs (`RLS-01`..`RLS-10`) |
+| **5** | Every user-data table has an RLS specification | `PASS` | `docs/architecture/rls-policy-matrix.md` + 16 automated pgTAP SQL test specs (`RLS-01`..`RLS-16`) |
 | **6** | Authentication and RBAC are consistent | `PASS` | `docs/architecture/authentication-rbac.md` aligned with `ADR-0003`, `user_roles`, and `rls-policy-matrix.md` |
 | **7** | Content Model supports both Web and Android | `PASS` | `docs/product/content-model.md` + `docs/architecture/shared-packages.md` (100% UI-independent) |
 | **8** | Activity Engine has versioned schemas | `PASS` | `docs/product/activity-engine.md` (13 activity types with `schema_version`, Zod validation, unsupported fallback) |

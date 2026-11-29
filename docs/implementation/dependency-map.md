@@ -1,7 +1,7 @@
 # Cross-Workstream Dependency Map — Vietnamese4all
 
 **Project:** Vietnamese4all / IVS Vietnamese Learning Platform (IVS Academy)  
-**Status:** `APPROVED` (Logical dependency model guiding Wave 1–6 execution)  
+**Status:** `PROPOSED (Pending TASK 002.3 Verification Sign-Off)` *(Logical dependency model guiding Wave 1–6 execution)*  
 **Date:** 2026-11-29
 
 ---
