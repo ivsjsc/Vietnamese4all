@@ -1,0 +1,32 @@
+{
+  "name": "@v4a/mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@v4a/constants": "workspace:*",
+    "@v4a/content-engine": "workspace:*",
+    "@v4a/schemas": "workspace:*",
+    "@v4a/shared-types": "workspace:*",
+    "@v4a/utils": "workspace:*",
+    "expo": "~58.1.1",
+    "expo-audio": "~58.0.12",
+    "expo-secure-store": "~58.0.3",
+    "expo-speech": "~58.0.4",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "5.8.3"
+  }
+}
