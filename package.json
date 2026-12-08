@@ -18,7 +18,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "format:check": "prettier --check \"packages/**/*.{ts,json}\"",
-    "deploy": "pnpm build && wrangler deploy",
+    "deploy": "pnpm build && wrangler deploy --env=\"\"",
     "deploy:staging": "pnpm build && wrangler deploy --env staging"
   },
   "devDependencies": {
