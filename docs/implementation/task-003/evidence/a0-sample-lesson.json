@@ -1,0 +1,188 @@
+{
+  "metadata": {
+    "status": "draft",
+    "editorial_review_status": "UNREVIEWED_DRAFT_DO_NOT_PUBLISH",
+    "level_code": "A0",
+    "topic_number": 2,
+    "topic_slug": "greetings-introductions",
+    "lesson_slug": "a0-greetings-hello-and-politeness",
+    "title_en": "Hello & Polite Greetings (Xin chào & ạ)",
+    "title_vi": "Xin chào và lời chào lịch sự",
+    "estimated_minutes": 8,
+    "learning_objectives": [
+      "Greet someone politely in Vietnamese using Xin chào and Chào anh/chị/bạn.",
+      "Recognize the polite particle ạ at the end of sentences.",
+      "Hear and compare Northern (Hanoi) and Southern (Ho Chi Minh City) pronunciation of basic greetings."
+    ],
+    "localization": {
+      "ui_locale": "en",
+      "extensible_locales": ["ja", "ko", "fr", "zh"]
+    }
+  },
+  "audio_assets_required": [
+    {
+      "id": "11111111-1111-4111-8111-111111111101",
+      "language_code": "vi",
+      "accent": "north",
+      "speaker_id": "spk_hn_placeholder_01",
+      "duration_ms": 1400,
+      "mime_type": "audio/mpeg",
+      "transcript": "Xin chào! Chào bạn.",
+      "recording_source": "PENDING_IVS_STUDIO_RECORDING",
+      "license_type": "PENDING_IVS_LICENSE_VERIFICATION",
+      "version": 1,
+      "storage_path": "a0/greetings/hn_xin_chao_v1.mp3"
+    },
+    {
+      "id": "11111111-1111-4111-8111-111111111102",
+      "language_code": "vi",
+      "accent": "south",
+      "speaker_id": "spk_sg_placeholder_01",
+      "duration_ms": 1450,
+      "mime_type": "audio/mpeg",
+      "transcript": "Xin chào! Chào bạn nha.",
+      "recording_source": "PENDING_IVS_STUDIO_RECORDING",
+      "license_type": "PENDING_IVS_LICENSE_VERIFICATION",
+      "version": 1,
+      "storage_path": "a0/greetings/sg_xin_chao_v1.mp3"
+    }
+  ],
+  "learner_visible_activities": [
+    {
+      "id": "22222222-2222-4222-8222-222222222201",
+      "schema_version": 1,
+      "activity_type": "flashcard",
+      "title_en": "Core Greeting Flashcards",
+      "instructions_en": "Listen to both Northern and Southern voices, then flip each card.",
+      "is_required": true,
+      "estimated_seconds": 90,
+      "payload": {
+        "cards": [
+          {
+            "term_vi": "Xin chào",
+            "meaning_en": "Hello (polite, universal)",
+            "audio_north_id": "11111111-1111-4111-8111-111111111101",
+            "audio_south_id": "11111111-1111-4111-8111-111111111102"
+          },
+          {
+            "term_vi": "Chào bạn nhé",
+            "term_south_vi": "Chào bạn nha",
+            "meaning_en": "Hi friend! (warm/friendly)",
+            "audio_north_id": "11111111-1111-4111-8111-111111111101",
+            "audio_south_id": "11111111-1111-4111-8111-111111111102"
+          }
+        ]
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222202",
+      "schema_version": 1,
+      "activity_type": "shadowing",
+      "title_en": "Shadow the Greeting",
+      "instructions_en": "Listen to the native speaker and repeat during the pause.",
+      "is_required": true,
+      "estimated_seconds": 60,
+      "payload": {
+        "segments": [
+          {
+            "text_vi_north": "Xin chào! Chào bạn nhé.",
+            "text_vi_south": "Xin chào! Chào bạn nha.",
+            "audio_north_id": "11111111-1111-4111-8111-111111111101",
+            "audio_south_id": "11111111-1111-4111-8111-111111111102",
+            "pause_ms": 2000
+          }
+        ]
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222203",
+      "schema_version": 1,
+      "activity_type": "voice_recording",
+      "title_en": "Speak from Day One: Say Hello",
+      "instructions_en": "Record yourself greeting a friend, then replay and compare with the native voice.",
+      "is_required": true,
+      "estimated_seconds": 60,
+      "payload": {
+        "prompt_en": "Greet someone politely in Vietnamese.",
+        "model_text_vi": "Xin chào! Chào bạn.",
+        "model_audio_north_id": "11111111-1111-4111-8111-111111111101",
+        "model_audio_south_id": "11111111-1111-4111-8111-111111111102",
+        "max_duration_ms": 30000
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222204",
+      "schema_version": 1,
+      "activity_type": "fill_blank",
+      "title_en": "Complete the Friendly Greeting",
+      "instructions_en": "Fill in the warm closing particle (Northern or Southern variant accepted).",
+      "is_required": true,
+      "estimated_seconds": 45,
+      "payload": {
+        "sentence_template_vi": "Chào bạn ___!",
+        "blank_count": 1,
+        "word_bank": ["nhé", "nha", "không"],
+        "question_id": "33333333-3333-4333-8333-333333333301"
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222205",
+      "schema_version": 1,
+      "activity_type": "sentence_order",
+      "title_en": "Build a Polite Greeting",
+      "instructions_en": "Arrange the words to say 'Hello friend'.",
+      "is_required": true,
+      "estimated_seconds": 45,
+      "payload": {
+        "shuffled_tokens_vi": ["bạn", "Xin", "chào"],
+        "english_prompt": "Hello friend",
+        "audio_hint_id": "11111111-1111-4111-8111-111111111101",
+        "question_id": "33333333-3333-4333-8333-333333333302"
+      }
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222206",
+      "schema_version": 1,
+      "activity_type": "culture",
+      "title_en": "Why Vietnamese Uses Politeness Particles",
+      "instructions_en": "Read this quick cultural note to sound warm and respectful.",
+      "is_required": true,
+      "estimated_seconds": 60,
+      "payload": {
+        "title_en": "Using ạ, nhé (North) and nha (South)",
+        "body_markdown_en": "In Vietnam, adding **ạ** at the end of a greeting shows respect to someone older. With friends of similar age, **nhé** (Northern) and **nha** (Southern) add warmth.",
+        "dos_and_donts": [
+          { "kind": "do", "text_en": "Add 'ạ' when greeting older adults or service staff politely." },
+          { "kind": "dont", "text_en": "Do not assume 'Xin chào' is used with close family — kinship pronouns are preferred." }
+        ],
+        "takeaway_en": "Politeness in Vietnamese is expressed through pronouns and gentle sentence-ending particles."
+      }
+    }
+  ],
+  "server_only_answer_keys": [
+    {
+      "question_id": "33333333-3333-4333-8333-333333333301",
+      "answer_key": {
+        "kind": "fill_blank",
+        "blanks": [
+          {
+            "index": 0,
+            "accepted_variants": [
+              { "text_vi": "nhé", "accent": "north" },
+              { "text_vi": "nha", "accent": "south" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "33333333-3333-4333-8333-333333333302",
+      "answer_key": {
+        "kind": "sentence_order",
+        "accepted_sequences": [
+          ["Xin", "chào", "bạn"]
+        ]
+      }
+    }
+  ]
+}

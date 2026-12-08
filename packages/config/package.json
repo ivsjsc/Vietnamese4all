@@ -1,0 +1,11 @@
+{
+  "name": "@v4a/config",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared TypeScript, lint, and formatting configuration for Vietnamese4all",
+  "files": ["tsconfig.base.json"],
+  "scripts": {
+    "build": "echo \"@v4a/config ready\"",
+    "typecheck": "echo \"@v4a/config ready\""
+  }
+}

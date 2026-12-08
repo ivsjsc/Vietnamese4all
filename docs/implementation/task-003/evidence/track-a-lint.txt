@@ -1,0 +1,5 @@
+ WARN  Unsupported engine: wanted: {"node":">=22.0.0 <23.0.0"} (current: {"node":"v24.14.0","pnpm":"10.28.1"})
+
+> vietnamese4all@0.1.0 lint D:\IVS\Apps\Vietnamese4all
+> eslint packages
+

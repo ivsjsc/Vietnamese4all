@@ -1,0 +1,32 @@
+{
+  "name": "@v4a/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@v4a/api-contracts": "workspace:*",
+    "@v4a/constants": "workspace:*",
+    "@v4a/content-engine": "workspace:*",
+    "@v4a/schemas": "workspace:*",
+    "@v4a/shared-types": "workspace:*",
+    "@v4a/utils": "workspace:*",
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "3.24.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.8",
+    "@types/node": "^22.15.29",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "tailwindcss": "^4.1.8",
+    "typescript": "5.8.3"
+  }
+}

@@ -1,0 +1,18 @@
+ WARN  Unsupported engine: wanted: {"node":">=22.0.0 <23.0.0"} (current: {"node":"v24.14.0","pnpm":"10.28.1"})
+
+> vietnamese4all@0.1.0 test D:\IVS\Apps\Vietnamese4all
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.1.4 [39m[90mD:/IVS/Apps/Vietnamese4all[39m
+
+ [32m✓[39m packages/ai-contracts/src/index.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m packages/api-contracts/src/index.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m packages/schemas/src/index.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m packages/content-engine/src/index.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 19:43:50
+[2m   Duration [22m 1.86s[2m (transform 582ms, setup 0ms, collect 1.31s, tests 82ms, environment 1ms, prepare 1.63s)[22m
+

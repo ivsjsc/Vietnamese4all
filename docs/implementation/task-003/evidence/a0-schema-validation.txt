@@ -1,0 +1,11 @@
+ACTIVITY flashcard PASS
+ACTIVITY shadowing PASS
+ACTIVITY voice_recording PASS
+ACTIVITY fill_blank PASS
+ACTIVITY sentence_order PASS
+ACTIVITY culture PASS
+ANSWER_KEY fill_blank PASS
+ANSWER_KEY sentence_order PASS
+AUDIO_META north PASS
+AUDIO_META south PASS
+OVERALL_A0_VALIDATION: PASS

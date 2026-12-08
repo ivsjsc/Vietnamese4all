@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+:root {
+  --color-brand-primary: #0f766e;
+  --color-brand-primary-hover: #0d5e58;
+  --color-brand-secondary: #d97706;
+  --color-brand-surface: #f0fdfa;
+  --color-semantic-success: #15803d;
+  --color-semantic-error: #b91c1c;
+  --color-semantic-recording: #dc2626;
+  --color-neutral-bg: #f8fafc;
+  --color-neutral-surface: #ffffff;
+  --color-neutral-text: #0f172a;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    background-color: var(--color-neutral-bg);
+    color: var(--color-neutral-text);
+  }
+}
+
+.font-vi {
+  font-family: var(--font-be-vietnam-pro), var(--font-inter), sans-serif;
+}

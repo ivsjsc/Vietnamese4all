@@ -1,0 +1,31 @@
+# TASK 003 G0 Environment Verification Evidence
+Captured At: 2026-11-30 (Local Workstation — Windows)
+Workspace: d:\IVS\Apps\Vietnamese4all
+
+--- System Default PATH ---
+node --version: v24.14.0
+pnpm --version: 10.28.1
+git --version: git version 2.49.0.windows.1
+nvm: C:\Users\nbi29\AppData\Local\nvm\nvm.exe
+nvm list:
+  * 24.14.0 (Currently using 64-bit executable)
+    22.16.0
+
+--- Node 22 LTS Scoped Session (C:\Users\nbi29\AppData\Local\nvm\v22.16.0) ---
+node --version: v22.16.0
+pnpm --version: 10.28.1
+
+--- Docker & Supabase / Deno ---
+docker --version: Docker version 29.8.2, build 7fc2dff
+docker info --format "{{.ServerVersion}}":
+  FAILED (exit code 1): failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+supabase (global): NOT FOUND (will pin as root devDependency in package.json for Track A/B)
+deno (global): NOT FOUND
+
+--- Gate C-1 Assessment ---
+Node 22 LTS: AVAILABLE (v22.16.0 via nvm)
+pnpm: AVAILABLE (10.28.1)
+Docker Desktop installed: YES (29.8.2)
+Docker daemon running: NO -> GATE C-1 FAILS
+Deno CLI installed: NO -> deno check blocked until installed
+Remote Supabase linked: NO (local-only workspace)
