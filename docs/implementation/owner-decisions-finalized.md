@@ -10,8 +10,8 @@
 
 | # | Decision Area | Finalized Choice | Rationale |
 | :-: | :--- | :--- | :--- |
-| 1 | **Hosting Vendor (`ADR-0005`)** | **Vercel** | Native Next.js App Router support, zero-config Preview & Production deployments, Edge caching, seamless GitHub integration. |
-| 2 | **Domain & DNS Strategy** | Start with `*.vercel.app` for Staging; map custom domain (`vietnamese4all.ivsacademy.edu.vn` or `vietnamese4all.com`) prior to Public Pilot | Unblocks immediate staging QA and OAuth callback testing without waiting on DNS propagation. |
+| 1 | **Hosting Vendor (`ADR-0005`)** | **Cloudflare Workers + Static Assets** (`info@ivsacademy.edu.vn`) | Global edge asset delivery + Worker API runtime on IVS Academy's official Cloudflare account (`vietnamese4all.*.workers.dev`). |
+| 2 | **Domain & DNS Strategy** | Start with `*.workers.dev` for Staging; map custom domain (`vietnamese4all.ivsacademy.edu.vn`) directly in Cloudflare DNS prior to Public Pilot | Zero-latency Cloudflare custom domain binding when ready for Pilot go-live. |
 | 3 | **GitHub Repo & CI/CD** | `ivsjsc/Vietnamese4all` (`main` branch) + GitHub Actions CI | Automated build, typecheck, lint, and Vitest verification on every push and PR. |
 | 4 | **Backend & Database (`ADR-0002`)** | **Supabase** (PostgreSQL + Auth + Storage + Edge Functions); Web MVP runs in **Demo/Local-Persistence Mode** until `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY` are provisioned | Allows immediate Vercel deployment and UX/curriculum testing today; zero code rewrite needed when Supabase env vars are attached. |
 | 5 | **AI Provider (`ADR-0007`)** | **Deferred / Feature-Flagged (`AI_TUTOR_ENABLED=false`)** for initial Staging; **Gemini 2.5 Flash** selected as primary candidate for Wave 5 | Keeps initial staging cost at `$0.00` while maintaining `@v4a/ai-contracts` readiness. |

@@ -9,6 +9,9 @@ build/
 .expo/
 .turbo/
 .vercel/
+.wrangler/
+.dev.vars
+apps/web/out/
 *.tsbuildinfo
 
 # Test & coverage
