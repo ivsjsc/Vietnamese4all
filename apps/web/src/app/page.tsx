@@ -7,7 +7,6 @@ import {
   Headphones,
   Mic,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { FOUNDATIONAL_TOPICS, PILOT_LEVEL_CODES } from '@v4a/constants';
 import { AudioPlayerBar } from '@/components/AudioPlayerBar';
@@ -20,8 +19,14 @@ export default function HomePage() {
       <section className="overflow-hidden rounded-3xl border border-teal-100 bg-gradient-to-br from-[#F0FDFA] via-white to-amber-50/50 p-8 shadow-xs sm:p-12">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div className="space-y-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0F766E] shadow-xs ring-1 ring-teal-200/80">
-              <Sparkles className="h-3.5 w-3.5 text-[#D97706]" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-xs font-semibold text-[#0F766E] shadow-xs ring-1 ring-teal-200/80">
+              <img
+                src="/logo.png"
+                alt=""
+                width={20}
+                height={20}
+                className="h-5 w-5 rounded-md"
+              />
               IVS Academy · Pilot A0–A2 Web Platform
             </span>
 

@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0F766E"
+      "backgroundColor": "#D33812"
     },
     "ios": {
       "supportsTablet": true,
@@ -20,8 +20,10 @@
       "package": "vn.edu.ivsacademy.vietnamese4all",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#0F766E",
-        "foregroundImage": "./assets/android-icon-foreground.png"
+        "backgroundColor": "#D33812",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "permissions": [
         "android.permission.RECORD_AUDIO",

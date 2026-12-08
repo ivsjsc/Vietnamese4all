@@ -16,11 +16,20 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Profile & Preferences</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Customize your default Vietnamese accent, audio speed, and privacy settings.
-        </p>
+      <div className="flex items-center gap-3.5">
+        <img
+          src="/logo.png"
+          alt="Vietnamese4all app icon"
+          width={48}
+          height={48}
+          className="h-12 w-12 shrink-0 rounded-2xl shadow-xs"
+        />
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Profile & Preferences</h1>
+          <p className="mt-0.5 text-sm text-slate-600">
+            Customize your default Vietnamese accent, audio speed, and privacy settings.
+          </p>
+        </div>
       </div>
 
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">

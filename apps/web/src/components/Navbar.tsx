@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Flame, GraduationCap, LayoutDashboard, ShieldCheck, User, Volume2 } from 'lucide-react';
+import { BookOpen, Flame, LayoutDashboard, ShieldCheck, User, Volume2 } from 'lucide-react';
 import { useLearner } from '@/lib/learner-store';
 
 const NAV_LINKS = [
@@ -21,9 +21,13 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F766E] text-white shadow-sm">
-            <GraduationCap className="h-5 w-5" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="Vietnamese4all app icon"
+            width={38}
+            height={38}
+            className="h-9.5 w-9.5 shrink-0 rounded-xl shadow-xs"
+          />
           <div className="leading-tight">
             <span className="block text-base font-bold tracking-tight text-slate-900">
               Vietnamese4all

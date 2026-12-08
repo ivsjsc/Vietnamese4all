@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Alert,
+  Image,
   Linking,
   Pressable,
   ScrollView,
@@ -46,7 +47,17 @@ export function ProfileScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Text style={styles.heading}>Profile & Preferences</Text>
+      <View style={styles.brandBanner}>
+        <Image
+          source={require('../../assets/app-logo.png')}
+          style={styles.brandBannerLogo}
+          accessibilityLabel="Vietnamese4all logo"
+        />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.heading}>Profile & Preferences</Text>
+          <Text style={styles.brandBannerSub}>Vietnamese4all · IVS Academy</Text>
+        </View>
+      </View>
 
       <View style={styles.card}>
         <Text style={styles.label}>DISPLAY NAME</Text>
@@ -176,9 +187,25 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   heading: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '800',
     color: colors.text,
+  },
+  brandBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  brandBannerLogo: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+  },
+  brandBannerSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.brandPrimary,
+    marginTop: 2,
   },
   card: {
     backgroundColor: colors.surface,

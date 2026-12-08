@@ -10,18 +10,27 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
-      <div className="space-y-2 border-b border-slate-100 pb-6">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
-          <ShieldCheck className="h-4 w-4" />
-          IVS Academy · Official Privacy Policy
+      <div className="flex items-start gap-4 border-b border-slate-100 pb-6">
+        <img
+          src="/logo.png"
+          alt="Vietnamese4all app icon"
+          width={52}
+          height={52}
+          className="h-13 w-13 shrink-0 rounded-2xl shadow-xs"
+        />
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
+            <ShieldCheck className="h-4 w-4" />
+            IVS Academy · Official Privacy Policy
+          </div>
+          <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+            Privacy Policy — Vietnamese4all
+          </h1>
+          <p className="text-xs text-slate-500">
+            Effective Date: December 8, 2026 · Android Package:{' '}
+            <code>vn.edu.ivsacademy.vietnamese4all</code>
+          </p>
         </div>
-        <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
-          Privacy Policy — Vietnamese4all
-        </h1>
-        <p className="text-xs text-slate-500">
-          Effective Date: December 8, 2026 · Android Package:{' '}
-          <code>vn.edu.ivsacademy.vietnamese4all</code>
-        </p>
       </div>
 
       <section className="space-y-2 text-sm leading-relaxed text-slate-700">

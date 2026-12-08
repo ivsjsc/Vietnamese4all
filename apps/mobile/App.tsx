@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { setIsAudioActiveAsync } from 'expo-audio';
@@ -56,9 +56,16 @@ function MainShell() {
 
       {/* App Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.brandTitle}>Vietnamese4all</Text>
-          <Text style={styles.brandSub}>IVS Academy · Real-Life Vietnamese</Text>
+        <View style={styles.brandRow}>
+          <Image
+            source={require('./assets/app-logo.png')}
+            style={styles.brandLogo}
+            accessibilityLabel="Vietnamese4all app icon"
+          />
+          <View>
+            <Text style={styles.brandTitle}>Vietnamese4all</Text>
+            <Text style={styles.brandSub}>IVS Academy · Real-Life Vietnamese</Text>
+          </View>
         </View>
         <View style={styles.pilotBadge}>
           <Text style={styles.pilotBadgeText}>A0–A2</Text>
@@ -131,6 +138,16 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     backgroundColor: colors.surface,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  brandLogo: {
+    width: 38,
+    height: 38,
+    borderRadius: 9,
   },
   brandTitle: {
     fontSize: 18,

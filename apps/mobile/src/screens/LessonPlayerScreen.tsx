@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -83,7 +84,11 @@ export function LessonPlayerScreen({ lesson, onExit }: Props) {
   if (finished) {
     return (
       <View style={styles.finishContainer}>
-        <Text style={styles.finishEmoji}>🎉</Text>
+        <Image
+          source={require('../../assets/app-logo.png')}
+          style={styles.finishLogo}
+          accessibilityLabel="Vietnamese4all app icon"
+        />
         <Text style={styles.finishTitle}>Lesson Completed!</Text>
         <Text style={styles.finishVi}>Xuất sắc! Chúc mừng bạn!</Text>
         <Text style={styles.finishDesc}>
@@ -111,9 +116,16 @@ export function LessonPlayerScreen({ lesson, onExit }: Props) {
         >
           <Text style={styles.closeBtnText}>← Exit</Text>
         </Pressable>
-        <Text style={styles.stepIndicator}>
-          {stepIdx + 1} / {parsed.length} · {formatAccentLabel(state.preferredAccent)}
-        </Text>
+        <View style={styles.topBarRight}>
+          <Text style={styles.stepIndicator}>
+            {stepIdx + 1} / {parsed.length} · {formatAccentLabel(state.preferredAccent)}
+          </Text>
+          <Image
+            source={require('../../assets/app-logo.png')}
+            style={styles.topBarLogo}
+            accessibilityLabel="Vietnamese4all logo"
+          />
+        </View>
       </View>
 
       <View style={styles.progressTrack}>
@@ -666,8 +678,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  finishEmoji: {
-    fontSize: 52,
+  finishLogo: {
+    width: 72,
+    height: 72,
+    borderRadius: 18,
+    marginBottom: 4,
+  },
+  topBarRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  topBarLogo: {
+    width: 26,
+    height: 26,
+    borderRadius: 6,
   },
   finishTitle: {
     fontSize: 24,
